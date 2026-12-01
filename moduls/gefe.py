@@ -1,87 +1,55 @@
 def generate_fec_code(registers: list[str], start_registers: list[str],
                       len_message: int, text: str):
+    outputs = []
+    all_ans = []
+    i = 1
+    for register, start_register in zip(registers, start_registers):
+        ans = reg0(start_register, register)
+        all_ans.append(ans[0:16])
+        outputs.append(f"Заполнение регистра {i}")
+        outputs += output(ans)
+        outputs.append(f"Заполн. регистр: {ans[0:16]}")
+        i += 1
+        outputs.append("")
 
-    output = []
-    results = []
-
-    len_message = len_message - len(start_registers[0])
-    
-    def format_bits(bits):
-        return " ".join(bits[i:i + 4] for i in range(0, len(bits), 4))
-
-    output.append("=== ГЕНЕРАТОР ГЕФФЕ ===")
-    output.append("")
-
-    output.append("Исходные данные:")
-    output.append(f"Количество регистров: {len(registers)}")
-    output.append(f"Длина выходной последовательности: {len_message}")
-    output.append(f"Открытый текст: {format_bits(text)}")
-    output.append("")
-
-    for i in range(len(registers)):
-        output.append(f"--- Регистр {i} ---")
-        output.append(f"Характеристический многочлен: {registers[i]}")
-        output.append(f"Начальное состояние: {start_registers[i]}")
-
-        register = registers[i][::-1][0:-1]
-        bits = [j for j in range(len(register)) if register[j] == '1']
-
-        init_state = start_registers[i]
-        output.append(f"({init_state})")
-        init_elements = [f"a_{idx}={val}" for idx, val in enumerate(init_state)]
-        output.append(", ".join(init_elements))
-
-        k = 0
-        result = start_registers[i]
-        n = len(result)  # Начальное количество элементов (степень)
-
-        while k < len_message:
-            current_index = n + k
-            
-            formula_symbols = [f"a_{k + bit}" for bit in bits]
-            formula_str = " ⊕ ".join(formula_symbols)
-            
-            formula_vals = [result[k + bit] for bit in bits]
-            vals_str = " ⊕ ".join(formula_vals)
-
-            xor_result = 0
-            for bit in bits:
-                xor_result ^= int(result[k + bit])
-
-            output.append(f"a_{current_index} = {formula_str}")
-            output.append(f"a_{current_index} = {vals_str} = {xor_result}")
-
-            result += str(xor_result)
-            k += 1
-
-        results.append(result)
-        output.append("")
-        output.append(f"Выходная последовательность: {format_bits(result)}")
-        output.append("")
-
-    output.append("--- Формирование гаммы генератора Геффе ---")
-    output.append("")
-
-    res = ""
-    for i, el in enumerate(results[-1]):
-        if el == '1':
-            res += results[0][i]
+    gamma = []
+    for i in range(len(all_ans[-1])):
+        if all_ans[-1][i] == 1:
+            gamma.append(all_ans[0][i])
         else:
-            res += results[1][i]
+            gamma.append(all_ans[1][i])
 
-    output.append(f"Управляющая последовательность: {format_bits(results[-1])}")
-    output.append(f"Последовательность регистра 0: {format_bits(results[0])}")
-    output.append(f"Последовательность регистра 1: {format_bits(results[1])}")
-    output.append("")
-    output.append(f"Полученная гамма: {format_bits(res)}")
-    output.append("")
+    outputs.append("\nПолучение гаммы")
+    outputs.append(f"Упр регистр\t: {''.join(map(str, all_ans[-1]))}")
+    outputs.append(f"Регистр 0\t: {''.join(map(str, all_ans[0]))}")
+    outputs.append(f"Регистр 1\t: {''.join(map(str, all_ans[1]))}")
+    outputs.append(f"Гамма\t\t: {''.join(map(str, gamma))}")
 
-    final_result = "".join(str(int(a) ^ int(b)) for a, b in zip(res, text))
+    outputs.append("\nПолучение шифртекста")
+    outputs.append(f"Гамма\t\t: {''.join(map(str, gamma))}")
+    outputs.append(f"Текст\t\t: {text}")
 
-    output.append("--- Шифрование открытого текста ---")
-    output.append("")
-    output.append(f"Открытый текст: {format_bits(text)}")
-    output.append(f"Гамма:          {format_bits(res)}")
-    output.append(f"Шифртекст:      {format_bits(final_result)}")
+    result = "".join(str(int(x) ^ int(y))
+                     for x, y in zip(''.join(map(str, gamma)), text))
 
-    return "\n".join(output)
+    outputs.append(f"Шифртекст\t: {result}")
+    print("\n".join(outputs))
+    return "\n".join(outputs)
+
+
+def reg0(a0, r1):
+    ans = []
+    while len(ans) < 20:
+        ans.append(int(a0[0]))
+        a0 = a0[1:] + "".join(str(sum([int(r1[i]) * int(a0[i])
+                              for i in range(len(r1)-1)]) % 2))
+    return ans
+
+
+def output(reg: dict):
+    outputs = []
+    for i in range(len(reg)-4):
+        outputs.append(
+            f"{i})\t {reg[i:i+4]} -> {reg[i+1:i+5]}"
+        )
+    return outputs
