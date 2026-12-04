@@ -14,7 +14,7 @@ def generate_fec_code(registers: list[str], start_registers: list[str],
 
     gamma = []
     for i in range(len(all_ans[-1])):
-        if all_ans[-1][i] == 1:
+        if all_ans[-1][i] == 0:
             gamma.append(all_ans[0][i])
         else:
             gamma.append(all_ans[1][i])
