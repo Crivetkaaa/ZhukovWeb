@@ -163,6 +163,3 @@ def solve_primitiv_chlen(a: str) -> str:
     )
 
     return "\n".join(output)
-
-
-print(solve_primitiv_chlen("11111"))

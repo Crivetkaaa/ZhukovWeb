@@ -10,7 +10,8 @@ from moduls.sp_block import solve_reverse
 from moduls.gefe import generate_fec_code
 from moduls.prim_chlen import solve_primitiv_chlen
 from moduls.festel import get_festel
-
+from moduls.find_pq import get_find_pq
+from moduls.create_rsa import rsa_create
 app = Flask(__name__)
 
 
@@ -76,6 +77,45 @@ def prim_chlen():
 @app.route("/festel", methods=['GET'])
 def festel():
     return render_template("festel.html")
+
+
+@app.route("/find_pq", methods=['GET'])
+def find_pq():
+    return render_template("find_pq.html")
+
+
+@app.route("/create_rsa", methods=['GET'])
+def c_rsa():
+    return render_template("create_rsa.html")
+
+
+@app.route("/create_rsa", methods=['POST'])
+def c_rsa_post():
+    data = request.get_json()
+    p = int(data['p'])
+    q = int(data['q'])
+    e = int(data['e'])
+    x = data['x']
+    y = data['y']
+
+    result = rsa_create(p, q, e, x, y)
+
+    return jsonify({
+        "result": result + addDrink()
+    })
+
+
+@app.route("/find_pq", methods=['POST'])
+def find_pq_post():
+    data = request.get_json()
+    n = int(data['n'])
+    fi_n = int(data['fi_n'])
+
+    result = get_find_pq(n, fi_n)
+
+    return jsonify({
+        "result": result + addDrink()
+    })
 
 
 @app.route("/festel", methods=['POST'])
