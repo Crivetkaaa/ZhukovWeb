@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Схема Фейстеля</title>
+
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-hover: #273449;
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --input-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+        }
+
+        .card {
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        h1 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--input-bg);
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+
+        .result h2 {
+            margin-top: 0;
+        }
+
+        #resultText {
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Схема Фейстеля</h1>
+
+        <div class="input-group">
+            <label for="s_block">Ваш S блок</label>
+            <input id="s_block" placeholder="0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15" value="15 12 8 2 4 9 1 7 5 11 3 14 10 0 6 13">
+        </div>
+
+        <div class="input-group">
+            <label for="p_block">Ваш P блок</label>
+            <input id="p_block" placeholder="0 1 2 3 4 5 6 7" value="0 7 2 4 6 3 5 1">
+        </div>
+
+        <div class="input-group">
+            <label for="k1">Ваш k1</label>
+            <input id="k1" placeholder="01011010" value="11111111">
+        </div>
+
+        <div class="input-group">
+            <label for="k2">Ваш k2</label>
+            <input id="k2" placeholder="01011010" value="01010101">
+        </div>
+
+        <div class="input-group">
+            <label for="k3">Ваш k3</label>
+            <input id="k3" placeholder="01011010" value="10101010">
+        </div>
+
+        <div class="input-group">
+            <label for="k4">Ваш k4</label>
+            <input id="k4" placeholder="01011010" value="11111111">
+        </div>
+
+        <div class="input-group">
+            <label for="open_text">Ваш открытый текст</label>
+            <input id="open_text" placeholder="0101101001011010" value="0000000000000000">
+        </div>
+
+        <button onclick="calculate()">Рассчитать</button>
+
+        <div id="result" class="result hidden">
+            <h2>Результат</h2>
+            <div id="resultText"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function calculate() {
+        const payload = {
+            s_block: document.getElementById("s_block").value.trim(),
+            p_block: document.getElementById("p_block").value.trim(),
+            k1: document.getElementById("k1").value.trim(),
+            k2: document.getElementById("k2").value.trim(),
+            k3: document.getElementById("k3").value.trim(),
+            k4: document.getElementById("k4").value.trim(),
+            open_text: document.getElementById("open_text").value.trim()
+        };
+
+        if (Object.values(payload).some(val => !val)) {
+            alert("Заполните все поля");
+            return;
+        }
+
+        const response = await fetch("/festel", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Ошибка");
+            return;
+        }
+
+        document.getElementById("resultText").textContent = data.result;
+        document.getElementById("result").classList.remove("hidden");
+    }
+</script>
+
+</body>
+</html>

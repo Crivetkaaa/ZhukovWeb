@@ -9,55 +9,96 @@ from moduls.simple_pod import found
 from moduls.sp_block import solve_reverse
 from moduls.gefe import generate_fec_code
 from moduls.prim_chlen import solve_primitiv_chlen
+from moduls.festel import get_festel
 
 app = Flask(__name__)
 
+
 def addDrink() -> str:
     return "\n\n Выпей пива за здоровье Хамзата"
+
 
 @app.route("/", methods=['GET'])
 def start():
     return render_template("index.html")
 
+
 @app.route("/slay", methods=['GET'])
 def slay():
     return render_template("slay.html")
+
 
 @app.route("/log", methods=['GET'])
 def log():
     return render_template("log.html")
 
+
 @app.route("/polynomial", methods=['GET'])
 def polynomial():
     return render_template("polynomial.html")
+
 
 @app.route("/calculate", methods=['GET'])
 def gcd():
     return render_template("gcd.html")
 
+
 @app.route("/podstanovka", methods=['GET'])
 def podstanovka():
     return render_template("podstanovka.html")
+
 
 @app.route("/podstanovka_count", methods=['GET'])
 def podstanovka_count():
     return render_template("pod_count.html")
 
+
 @app.route("/podstanovka_simple", methods=['GET'])
 def podstanovka_simple():
     return render_template("pod_simple.html")
+
 
 @app.route("/sp_block", methods=['GET'])
 def ps_block():
     return render_template("ps_block.html")
 
+
 @app.route("/gefe", methods=['GET'])
 def gefe():
     return render_template("gefe.html")
 
+
 @app.route("/prim_mnogochlen", methods=['GET'])
 def prim_chlen():
     return render_template("prim_chlen.html")
+
+
+@app.route("/festel", methods=['GET'])
+def festel():
+    return render_template("festel.html")
+
+
+@app.route("/festel", methods=['POST'])
+def festel_post():
+    data = request.get_json()
+    sb = data['s_block']
+    pb = data['p_block']
+
+    ks = [
+        data['k1'],
+        data['k2'],
+        data['k3'],
+        data['k4'],
+    ]
+
+    open_text = data['open_text']
+
+    result = get_festel(sb, pb, *ks, open_text)
+
+    return jsonify({
+        "result": result + addDrink()
+    })
+
 
 @app.route("/prim_mnogochlen", methods=['POST'])
 def prim_chlen_post():
@@ -68,6 +109,7 @@ def prim_chlen_post():
     return jsonify({
         "result": result + addDrink()
     })
+
 
 @app.route("/gefe", methods=['POST'])
 def gefe_post():
@@ -83,6 +125,7 @@ def gefe_post():
         "result": result + addDrink()
     })
 
+
 @app.route("/sp_block", methods=['POST'])
 def sp_block_post():
     data = request.get_json()
@@ -92,6 +135,7 @@ def sp_block_post():
     return jsonify({
         "result": result + addDrink()
     })
+
 
 @app.route("/podstanovka_simple", methods=['POST'])
 def podstanovka_simple_post():
@@ -104,6 +148,7 @@ def podstanovka_simple_post():
         "result": result + addDrink()
     })
 
+
 @app.route("/podstanovka_count", methods=['POST'])
 def podstanovka_count_post():
     data = request.get_json()
@@ -115,6 +160,7 @@ def podstanovka_count_post():
         "result": result + addDrink()
     })
 
+
 @app.route("/podstanovka", methods=['POST'])
 def podstanovka_post():
     data = request.get_json()
@@ -125,6 +171,7 @@ def podstanovka_post():
     return jsonify({
         "result": result + addDrink()
     })
+
 
 @app.route("/calculate", methods=["POST"])
 def gcd_post():
@@ -147,6 +194,7 @@ def gcd_post():
     return jsonify({
         "result": result + addDrink()
     })
+
 
 @app.route("/polynomial", methods=["POST"])
 def polynomial_post():
@@ -175,13 +223,15 @@ def polynomial_post():
         "result": result + addDrink()
     })
 
+
 @app.route("/log", methods=["POST"])
 def log_post():
     data = request.get_json()
     p = int(data["p"])
     y = int(data["y"])
     result = solve_log(p, y)
-    return jsonify({ "result": result + addDrink() })
+    return jsonify({"result": result + addDrink()})
+
 
 @app.route("/slay", methods=['POST'])
 def slay_post():
