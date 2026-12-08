@@ -1,4 +1,4 @@
-def solve_gcd(a, b):
+def solve_gcd(a, b, need_number=False):
     output = []
 
     def nod(a, b):
@@ -92,5 +92,8 @@ def solve_gcd(a, b):
         f"{orig_b} * ({y}) = "
         f"{orig_a * x + orig_b * y}"
     )
+
+    if need_number:
+        return output, y
 
     return "\n".join(output)
