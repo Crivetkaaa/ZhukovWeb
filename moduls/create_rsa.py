@@ -19,7 +19,7 @@ def rsa_create(p, q, e, x, y):
     output.append("\n")
 
     if bezu < 0:
-        output.append(f"d = {bezu+fi_n}")
+        output.append(f"d = {bezu}+{fi_n} = {bezu+fi_n}")
     else:
         output.append(f"d = {bezu}")
     d = pow(e, -1, fi_n)
