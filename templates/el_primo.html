@@ -166,7 +166,7 @@
 
         <div class="input-group">
             <label for="k">Ваше k</label>
-            <input id="k" placeholder="21">
+            <input id="k" placeholder="3">
         </div>
 
         <button onclick="calculate()">Рассчитать</button>
@@ -195,7 +195,7 @@
             return;
         }
 
-        const response = await fetch("/create_rsa", {
+        const response = await fetch("/el_primo", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
