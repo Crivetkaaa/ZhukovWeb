@@ -12,6 +12,7 @@ from moduls.prim_chlen import solve_primitiv_chlen
 from moduls.festel import get_festel
 from moduls.find_pq import get_find_pq
 from moduls.create_rsa import rsa_create
+from moduls.el_primo import solve_elgamal
 app = Flask(__name__)
 
 
@@ -87,6 +88,29 @@ def find_pq():
 @app.route("/create_rsa", methods=['GET'])
 def c_rsa():
     return render_template("create_rsa.html")
+
+
+@app.route("/el_primo", methods=['GET'])
+def el_primo_get():
+    return render_template("el_primo.html")
+
+
+@app.route("/el_primo", methods=['POST'])
+def el_primo_post():
+    data = request.get_json()
+    p = int(data['p'])
+    g = int(data['g'])
+    y = int(data['y'])
+    u = int(data['u'])
+    v = int(data['v'])
+    message = int(data['message'])
+    k = int(data['k'])
+
+    result = solve_elgamal(p, g, y, u, v, message, k)
+
+    return jsonify({
+        "result": result + addDrink()
+    })
 
 
 @app.route("/create_rsa", methods=['POST'])
