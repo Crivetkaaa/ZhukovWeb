@@ -13,6 +13,9 @@ from moduls.festel import get_festel
 from moduls.find_pq import get_find_pq
 from moduls.create_rsa import rsa_create
 from moduls.el_primo import solve_elgamal
+from moduls.blocks_encrypt import solve_blocks_encryption
+from moduls.nesynk_register import solve_primitivity_batch
+
 app = Flask(__name__)
 
 
@@ -93,6 +96,51 @@ def c_rsa():
 @app.route("/el_primo", methods=['GET'])
 def el_primo_get():
     return render_template("el_primo.html")
+
+
+@app.route("/blocks_encrypt", methods=['GET'])
+def block_encrypt_get():
+    return render_template("blocks_encrypt.html")
+
+
+@app.route("/nesynk_register", methods=['GET'])
+def nesynk_register_get():
+    return render_template("nesynk_register.html")
+
+
+@app.route("/nesynk_register", methods=['POST'])
+def nesynk_register_post():
+    data = request.get_json()
+    fx1 = data['fx1']
+    fx2 = data['fx2']
+    fx3 = data['fx3']
+
+    result = solve_primitivity_batch([fx1, fx2, fx3])
+
+    return jsonify({
+        "result": result + addDrink()
+    })
+
+
+@app.route("/blocks_encrypt", methods=['POST'])
+def blocks_encrypt_post():
+    data = request.get_json()
+    sb = data['s_block']
+    pb = data['p_block']
+
+    ks = [
+        data['k1'],
+        data['k2'],
+        data['k3'],
+    ]
+
+    open_text = data['open_text']
+
+    result = solve_blocks_encryption(sb, pb, *ks, open_text)
+
+    return jsonify({
+        "result": result + addDrink()
+    })
 
 
 @app.route("/el_primo", methods=['POST'])

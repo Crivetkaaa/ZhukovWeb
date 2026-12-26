@@ -4,8 +4,10 @@ def create_mas(str_mas: str) -> list:
     mas = str_mas.split(",")
     return [int(i) for i in mas]
 
-def solve_reverse(mas: str) -> str:
-    mas = create_mas(mas)
+
+def solve_reverse(mas: str | list) -> str:
+    if type(mas) == str:
+        mas = create_mas(mas)
     output = []
 
     output.append(
@@ -59,4 +61,5 @@ def solve_reverse(mas: str) -> str:
         f"=> Обратная перестановка: {sorted_mas}"
     )
     output.append("\n")
+    mas[:] = sorted_mas
     return "\n".join(output)
